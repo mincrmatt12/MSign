@@ -1,5 +1,5 @@
 # actual image
-FROM debian:sid-20260918
+FROM debian:forky
 
 # copy toolchains
 WORKDIR /opt/toolchaintemp
