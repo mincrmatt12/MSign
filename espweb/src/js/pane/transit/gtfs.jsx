@@ -1,7 +1,8 @@
 import React from 'react'
 import {FormControl, InputGroup, Form, Row, Col, Card, Button} from 'react-bootstrap'
 
-import ConfigContext, {intInteract} from '../../ctx';
+import ConfigContext from '../../ctx';
+import {IntEdit} from '../common/parsededit';
 import * as _ from 'lodash-es';
 
 import {directions} from './enums';
@@ -95,7 +96,7 @@ export default function GTFSPane() {
 							</Form.Group>
 							<Form.Group className="my-2">
 								<Form.Label>distance on foot (minutes)</Form.Label>
-								<Form.Control type="text" onChange={(e) => updateCfg(['gtfs', 'entries', idx, 'distance'], intInteract(e.target.value))} placeholder="5" value={x.distance}/>
+								<IntEdit onChange={(v) => updateCfg(['gtfs', 'entries', idx, 'distance'], v)} placeholder="5" value={x.distance}/>
 							</Form.Group>
 							{has_alt &&
 								<Form.Check type="checkbox" label="use secondary feed" value={_.get(['gtfs', 'entries', idx, 'use_alt_feed'], false)} 

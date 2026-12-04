@@ -2,6 +2,7 @@ import React from 'react'
 import {FormControl, InputGroup, Form, Row, Col, Card, Container, Button} from 'react-bootstrap'
 
 import ConfigContext from "../ctx"
+import {ParsedEdit} from "./common/parsededit"
 import * as _ from "lodash-es"
 
 function parseTime(tm) {
@@ -26,7 +27,7 @@ function parseTime(tm) {
 
 function displayTime(tm) {
 	if (Number.isNaN(tm)) return "";
-	let hour = Math.floor(tm / 3600000), minute = Math.floor((tm % 60000) / 1000);
+	let hour = Math.floor(tm / 3600000), minute = Math.floor((tm % 3600000) / 60000);
 
 	return hour.toString().padStart(2, "0") + ":" + minute.toString().padStart(2, "0");
 }
@@ -41,12 +42,6 @@ const screens = [
 
 function ScEntry({data, updateData}) {
 	const alwaysOn = !("times" in data) || data["times"] === undefined;
-	const [startText, setStartText] = React.useState(alwaysOn ? "00:00" : displayTime(data.times.start));
-	const [endText, setEndText] = React.useState(alwaysOn ? "23:59" : displayTime(data.times.end));
-	const [durText, setDurText] = React.useState((data.length / 1000).toString());
-
-	let startTime = parseTime(startText); if (Number.isNaN(startTime)) startTime = 0;
-	let endTime = parseTime(endText); if (Number.isNaN(endTime)) endTime = 86400000-1;
 
 	return <Card className="my-3 p-1">
 		<Card.Body>
@@ -57,31 +52,19 @@ function ScEntry({data, updateData}) {
 			</Card.Title>
 			<hr className="hr-darkgray" />
 			<Form.Check type="radio" checked={alwaysOn} onChange={(e) => {if (e.target.checked) updateData(["times"], undefined)}} label="always on" />
-			<Form.Check type="radio" checked={!alwaysOn} onChange={(e) => {if (e.target.checked) updateData(["times"], {"start": startTime, "end": endTime})}} label="time range"/>
+			<Form.Check type="radio" checked={!alwaysOn} onChange={(e) => {if (e.target.checked) updateData(["times"], {"start": 0, "end": parseTime("23:59")})}} label="time range"/>
 			{!alwaysOn && <>
-			<div className="d-flex mt-2 gap-1 align-items-center">show from <Form.Control className="d-inline-block flex-grow-1 w-auto" isInvalid={Number.isNaN(parseTime(startText))} onChange={(e) => {
-				setStartText(e.target.value);
-				if (!Number.isNaN(parseTime(e.target.value))) {
-					updateData(["times", "start"], parseTime(e.target.value));
-				}
-			}} type="text" value={startText} placeholder="HH:MM" /> to 
-			<Form.Control className="d-inline-block flex-grow-1 w-auto" isInvalid={Number.isNaN(parseTime(endText))} onChange={(e) => {
-				setEndText(e.target.value);
-				if (!Number.isNaN(parseTime(e.target.value))) {
-					updateData(["times", "end"], parseTime(e.target.value));
-				}
-			}} type="text" value={endText} placeholder="HH:MM" /></div></>}
+			<div className="d-flex mt-2 gap-1 align-items-center">show from <ParsedEdit className="d-inline-block flex-grow-1 w-auto" parse={parseTime} format={displayTime}
+				value={data.times.start} onChange={(v) => updateData(["times", "start"], v)} placeholder="HH:MM" /> to 
+			<ParsedEdit className="d-inline-block flex-grow-1 w-auto" parse={parseTime} format={displayTime}
+				value={data.times.end} onChange={(v) => updateData(["times", "end"], v)} placeholder="HH:MM" /></div></>}
 
 			<hr className="hr-darkgray" />
 
 			<div className="my-2">
 				<Form.Label>duration</Form.Label>
-				<Form.Control value={durText} type="text" isInvalid={Number.isNaN(Number.parseFloat(durText))} onChange={(e) => {
-					setDurText(e.target.value);
-					const flt = Number.parseFloat(e.target.value);
-					if (!Number.isNaN(flt))
-						updateData(["length"], Math.trunc(flt * 1000));
-				}} />
+				<ParsedEdit value={data.length} onChange={(v) => updateData(["length"], v)}
+					parse={(t) => t.trim() === "" ? NaN : Math.trunc(Number(t) * 1000)} format={(v) => String(v / 1000)} />
 			</div>
 		</Card.Body>
 	</Card>

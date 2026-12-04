@@ -28,6 +28,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import ConfigContext from "../ctx";
+import {FloatEdit} from "./common/parsededit";
 import * as _ from "lodash-es";
 
 function ModelPaneListEntry({
@@ -56,6 +57,7 @@ class ModelRenderer extends React.Component {
 	}
 
 	componentWillUnmount() {
+		this.obsv.disconnect();
 		window.cancelAnimationFrame(this.requestID);
 		this.controls.dispose();
 		this.renderer.dispose();
@@ -162,7 +164,7 @@ class ModelPropertiesRenderer extends ModelRenderer {
 		
 		let i = 0;
 		for (;i < this.props.focuses.length; ++i) {
-			if (this.props.focuses[i].some(Number.isNaN)) break;
+			if (!this.props.focuses[i].every(Number.isFinite)) break;
 			this.focpoints[i].position.set(...this.props.focuses[i]);
 			this.focpoints[i].position.setX(-this.focpoints[i].position.x);
 			this.focpoints[i].visible = true;
@@ -171,7 +173,7 @@ class ModelPropertiesRenderer extends ModelRenderer {
 			this.focpoints[i].visible = false;
 		}
 
-		if (this.props.minpos.some(Number.isNaN) || this.props.maxpos.some(Number.isNaN)) {
+		if (!this.props.minpos.every(Number.isFinite) || !this.props.maxpos.every(Number.isFinite)) {
 			this.cambox.visible = false;
 			return;
 		}
@@ -198,18 +200,18 @@ class ModelPropertiesRenderer extends ModelRenderer {
 	}
 };
 
-function ThreeComponentEdit({step = 0.1, ...props}) {
+function ThreeComponentEdit({step = 0.1, label, x, y, z, onChange}) {
 	return (<>
-		{props.label && <Form.Label>{props.label}</Form.Label>}
+		{label && <Form.Label>{label}</Form.Label>}
 		<Row>
 			<Col>
-				<Form.Control type="number" step={step} defaultValue={props.x} onChange={(e) => props.onChange([Number.parseFloat(e.target.value), props.y, props.z])}/>
+				<FloatEdit type="number" step={step} value={x} onChange={(v) => onChange([v, y, z])}/>
 			</Col>
 			<Col>
-				<Form.Control type="number" step={step} defaultValue={props.y} onChange={(e) => props.onChange([props.x, Number.parseFloat(e.target.value), props.z])}/>
+				<FloatEdit type="number" step={step} value={y} onChange={(v) => onChange([x, v, z])}/>
 			</Col>
 			<Col>
-				<Form.Control type="number" step={step} defaultValue={props.z} onChange={(e) => props.onChange([props.x, props.y, Number.parseFloat(e.target.value)])}/>
+				<FloatEdit type="number" step={step} value={z} onChange={(v) => onChange([x, y, v])}/>
 			</Col>
 		</Row>
 	</>);
@@ -331,7 +333,6 @@ class ModelPane extends React.Component {
 	}
 
 	componentDidUpdate(prevProps, prevState) {
-		console.log(prevState, this.state);
 		if (prevState.activeEntry != this.state.activeEntry || prevState.presence[this.state.activeEntry] != this.state.presence[this.state.activeEntry]) {
 			this.setState({dwModel: -1});
 

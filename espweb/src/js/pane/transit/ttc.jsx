@@ -1,7 +1,8 @@
 import React from 'react'
 import {FormControl, Form, Row, Col, Card, Button} from 'react-bootstrap'
 
-import ConfigContext, { intInteract } from '../../ctx';
+import ConfigContext from '../../ctx';
+import {IntEdit} from '../common/parsededit';
 import {directions} from './enums.js';
 import * as _ from 'lodash-es';
 
@@ -52,9 +53,7 @@ function TTCPane() {
 							</Form.Group>
 							<Form.Group className="my-2" controlId={"stopid_ctrl" + idx}>
 								<Form.Label>stop id</Form.Label>
-								<FormControl type='text' value={x.stopid} onChange={(e) => {
-									updateCfg(['ttc', 'entries', idx, 'stopid'], intInteract(e.target.value));
-								}} />
+								<IntEdit value={x.stopid} onChange={(v) => updateCfg(['ttc', 'entries', idx, 'stopid'], v)} />
 							</Form.Group>
 							{hasSecond && <Form.Group className="my-2">
 								<Form.Label>direction</Form.Label>
@@ -79,9 +78,7 @@ function TTCPane() {
 							</Form.Group>
 							<Form.Group className="my-2" controlId={"stopid2_ctrl" + idx}>
 								<Form.Label>alt stop id</Form.Label>
-								<FormControl type='text' value={x.alt_stopid} onChange={(e) => {
-									updateCfg(['ttc', 'entries', idx, 'alt_stopid'], intInteract(e.target.value));
-								}} />
+								<IntEdit value={x.alt_stopid} onChange={(v) => updateCfg(['ttc', 'entries', idx, 'alt_stopid'], v)} />
 							</Form.Group>
 							<Form.Group className="my-2">
 								<Form.Label>direction</Form.Label>
@@ -96,7 +93,7 @@ function TTCPane() {
 						</Form.Group>
 						<Form.Group className="my-2">
 							<Form.Label>distance on foot (minutes)</Form.Label>
-							<Form.Control type="text" onChange={(e) => updateCfg(['ttc', 'entries', idx, 'distance'], intInteract(e.target.value))} placeholder="5" value={x.distance}/>
+							<IntEdit onChange={(v) => updateCfg(['ttc', 'entries', idx, 'distance'], v)} placeholder="5" value={x.distance}/>
 						</Form.Group>
 					</Col>
 					<Col md="2" lg="1">

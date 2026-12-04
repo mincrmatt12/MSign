@@ -2,7 +2,8 @@ import React from 'react'
 import {FormControl, Form, InputGroup, ToggleButton} from 'react-bootstrap'
 import {HostnameEdit} from './common/hostname';
 
-import ConfigContext, { floatInteract } from '../ctx';
+import ConfigContext from '../ctx';
+import {FloatEdit} from './common/parsededit';
 import * as _ from 'lodash-es';
 
 function convertColorToString(color) {
@@ -58,9 +59,7 @@ function OctoprintPage() {
 		<Form.Group className="my-2" controlId="max_layer_ctrl">
 			<Form.Label>maximum layer height</Form.Label>
 			<InputGroup>
-				<FormControl type='text' value={_.get(cfg, 'octoprint.max_layer_height')} placeholder="0.5" onChange={(e) => {
-					updateCfg('octoprint.max_layer_height', floatInteract(e.target.value));
-				}} />
+				<FloatEdit value={_.get(cfg, 'octoprint.max_layer_height')} placeholder="0.5" onChange={(v) => updateCfg('octoprint.max_layer_height', v)} />
 				<InputGroup.Text>mm</InputGroup.Text>
 			</InputGroup>
 		</Form.Group>

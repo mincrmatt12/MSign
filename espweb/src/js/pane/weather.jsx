@@ -1,7 +1,8 @@
 import React from 'react'
 import {FormControl, Form, InputGroup, Row, Button} from 'react-bootstrap'
 
-import ConfigContext, { floatInteract } from '../ctx';
+import ConfigContext from '../ctx';
+import {FloatEdit} from './common/parsededit';
 import * as _ from 'lodash-es';
 
 function WeatherPane() {
@@ -18,15 +19,11 @@ function WeatherPane() {
 
 		<Form.Group className="my-2" controlId="latitude_control">
 			<Form.Label>latitude</Form.Label>
-			<FormControl type='text' value={_.get(cfg, 'weather.coord[0]', 0.0)} onChange={(e) => {
-				updateCfg('weather.coord[0]', floatInteract(e.target.value));
-			}} />
+			<FloatEdit value={_.get(cfg, 'weather.coord[0]', 0.0)} onChange={(v) => updateCfg('weather.coord[0]', v)} />
 		</Form.Group>
 		<Form.Group className="my-2" controlId="longitude_control">
 			<Form.Label>longitude</Form.Label>
-			<FormControl type='text' value={_.get(cfg, 'weather.coord[1]', 0.0)} onChange={(e) => {
-				updateCfg('weather.coord[1]', floatInteract(e.target.value));
-			}} />
+			<FloatEdit value={_.get(cfg, 'weather.coord[1]', 0.0)} onChange={(v) => updateCfg('weather.coord[1]', v)} />
 		</Form.Group>
 
 		<hr className="hr-gray" />

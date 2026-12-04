@@ -1,7 +1,8 @@
 import React from 'react'
 import {FormControl, Form, InputGroup} from 'react-bootstrap'
 
-import ConfigContext, { intInteract } from '../ctx';
+import ConfigContext from '../ctx';
+import {IntEdit} from './common/parsededit';
 import * as _ from 'lodash-es';
 import { parseInt } from 'lodash-es';
 
@@ -36,7 +37,7 @@ function BssidElement() {
 function NumberInput({path, ...extra}) {
 	const [cfg, updateCfg] = React.useContext(ConfigContext);
 
-	return <FormControl type='text' {...extra} value={_.get(cfg, path, '')} onChange={(e) => {updateCfg(path, intInteract(e.target.value));}} />
+	return <IntEdit {...extra} value={_.get(cfg, path)} onChange={(v) => updateCfg(path, v)} />
 }
 
 function WifiPane() {
