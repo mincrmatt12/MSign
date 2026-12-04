@@ -1,11 +1,16 @@
-// Add overrides to bootstrap themes:
+// Setup bootstrap theme (see also the vite nonsense that sets up this alias to
+// right bootswatch theme dist dir.
+@import "bootswatch-theme/variables";
 
-@import "bootswatch/dist/darkly/variables";
 $font-family-sans-serif:      "Roboto Mono", "Courier New", monospace !important;
 $font-size-base: 0.95rem;
 
 $pagination-active-bg: $dark;
-@import url('https://fonts.googleapis.com/css?family=Roboto+Mono:400,700&display=swap');
+
+$nav-link-color: var(--bs-link-color);
+$nav-link-hover-color: var(--bs-link-hover-color);
+$nav-link-disabled-color: $gray-500;
+
 @import "bootstrap/scss/bootstrap";
 
 :root {

@@ -63,7 +63,7 @@ def create_page_data():
         m = HASHED_NAME.fullmatch(fname)
         if m:
             os.rename(os.path.join("web", fname), os.path.join("web", "{}.{}".format(m.group(1), m.group(3))))
-    call(['gzip', '-k', '-f', '-9', 'web/page.html', 'web/page.js', 'web/page.css', 'web/vendor.js'])
+    call(['gzip', '-k', '-f', '-9', 'web/page.html', 'web/page.js', 'web/page.css'])
     shutil.copytree("web", "build/web")
 
 if __name__ == "__main__":
