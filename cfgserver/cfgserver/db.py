@@ -8,6 +8,7 @@ import tempfile
 import unix_ar
 import shutil
 import tinydb
+import werkzeug.exceptions
 
 from . import image
 
@@ -23,25 +24,44 @@ if not os.path.exists(DATAVOL_FILE):
 
 def get_webui_file(path: str):
     """
-    Return a path to the requested webui file
+    Return a path to the requested webui file, or throw NotFound
     """
 
-    return os.path.join(DATAVOL_WEBUI, path)
+    path = os.path.join(DATAVOL_WEBUI, path)
+    if not os.path.exists(path):
+        raise werkzeug.exceptions.NotFound()
+    return path
 
 def update_webui_archive(upload):
     """
     Install a new webui archive from f, a flask upload
     """
 
-    FILES = ("page.html", "page.css", "page.js", "vendor.js")
+    FILES_OPT = ("vendor.js",)
+    FILES = ("page.html", "page.css", "page.js", *FILES_OPT)
     archive = unix_ar.open(upload, "r")
 
     with tempfile.TemporaryDirectory() as tmpdir:
         for name in FILES:
-            archive.extract(name.encode("ascii") + b"/", os.path.join(tmpdir, name).encode("utf-8"))
+            try:
+                archive.extract(name.encode("ascii") + b"/", os.path.join(tmpdir, name).encode("utf-8"))
+            except KeyError:
+                if name in FILES_OPT:
+                    continue
+                else:
+                    raise
         
         for name in FILES:
-            shutil.copy(os.path.join(tmpdir, name), os.path.join(DATAVOL_WEBUI, name))
+            try:
+                target = os.path.join(DATAVOL_WEBUI, name)
+                shutil.copy(os.path.join(tmpdir, name), target)
+            except FileNotFoundError:
+                if name in FILES_OPT:
+                    if os.path.exists(target):
+                        os.remove(target)
+                    continue
+                else:
+                    raise
 
 # Load settings:
 with open(os.getenv("MSIGN_SHARED_SECRET"), "rb") as f:

@@ -39,7 +39,7 @@ The SD card contains the following files:
 | +- page.html
 | +- page.js
 | +- page.css
-| +- vendor.js
+| +-?vendor.js
 | +-?page.html.gz
 | +-?page.js.gz
 | +-?page.css.gz

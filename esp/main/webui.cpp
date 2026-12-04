@@ -796,16 +796,16 @@ notfound:
 		char real_filename[32];
 
 		if (reqstate->c.is_gzipable) {
-			snprintf(real_filename, 32, "web/%s.gz", filename);
+			snprintf(real_filename, 32, "%s.gz", filename);
 			if (f_stat(real_filename, NULL)) {
 				ESP_LOGE(TAG, "Missing gzipped file from SD web archive... aborting (%s)", real_filename);
 				reqstate->c.is_gzipable = false;
 			}
 		}
 		if (!reqstate->c.is_gzipable) {
-			snprintf(real_filename, 32, "web/%s", filename);
+			snprintf(real_filename, 32, "%s", filename);
 			if (f_stat(real_filename, NULL)) {
-				ESP_LOGE(TAG, "Missing key file from SD web archive... aborting (%s)", real_filename);
+				ESP_LOGE(TAG, "Missing file for send_cacheable_file despite earlier check...");
 				return;
 			}
 		}
@@ -851,21 +851,21 @@ notfound:
 			// Check for the js files
 			if (reqstate->c.target_url == HTTP_SERVE_TARGET_URL_PAGE_JS) {
 				snprintf(valid_etag, 16, "E%djs", etag_num);
-				actual_name = "page.js";
+				actual_name = "web/page.js";
 				content_type = "application/javascript";
 			}
 			else if (reqstate->c.target_url == HTTP_SERVE_TARGET_URL_PAGE_CSS) {
 				snprintf(valid_etag, 16, "E%dcss", etag_num);
-				actual_name = "page.css";
+				actual_name = "web/page.css";
 				content_type = "text/css";
 			}
 			else if (reqstate->c.target_url == HTTP_SERVE_TARGET_URL_VENDOR_JS) {
 				snprintf(valid_etag, 16, "E%dvjs", etag_num);
-				actual_name = "vendor.js";
+				actual_name = "web/vendor.js";
 				content_type = "application/javascript";
 			}
 			else if (reqstate->c.target_url == HTTP_SERVE_TARGET_URL_PAGE_HTML) {
-				actual_name = "page.html";
+				actual_name = "web/page.html";
 				content_type = "text/html; charset=UTF-8";
 			}
 			else {
@@ -875,6 +875,12 @@ notfound:
 			}
 
 			bool client_cached = (reqstate->c.is_conditional && valid_etag[0] && strcmp(valid_etag, reqstate->c.etag) == 0);
+
+			if (!client_cached && f_stat(actual_name, NULL) != FR_OK) {
+				send_static_response(404, "Not Found", "Corresponding file not on SD card");
+				return;
+			}
+
 			if (reqstate->c.is_cacheable) {
 				if (client_cached) {
 					// Send a 304

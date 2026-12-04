@@ -3,6 +3,7 @@
 #include <esp_log.h>
 #include <ff.h>
 #include <FreeRTOS.h>
+#include <iterator>
 #include <task.h>
 #include <stdio.h>
 
@@ -10,7 +11,11 @@ const static char * const TAG="w_updater";
 
 namespace upd {
 	bool copy_updated_file(const char* tfname, FIL* source, int length) {
-		FIL target; f_open(&target, tfname, FA_WRITE | FA_CREATE_ALWAYS);
+		FIL target; 
+		if (f_open(&target, tfname, FA_WRITE | FA_CREATE_NEW) != FR_OK) {
+			ESP_LOGE(TAG, "duplicate file in archive");
+			return false;
+		}
 		int bytes_since_last_yield = 0;
 		uint8_t buf[256];
 		UINT br;
@@ -36,20 +41,21 @@ namespace upd {
 	}
 
 	static const struct update_archive_entry {
-		const char *target, *arcname; int arclen;
+		const char *target, *arcname; int arclen; bool optional;
 
 		template<size_t len>
-		constexpr update_archive_entry(const char * target, const char (&arcname)[len]) :
+		constexpr update_archive_entry(const char * target, const char (&arcname)[len], bool optional=false) :
 			target(target),
 			arcname(arcname),
-			arclen(len-1)
+			arclen(len-1),
+			optional(optional)
 		{}
 	} webui_entries[] = {
-#define e(v) {"/web/" v, v "/"}, {"/web/" v ".gz", v ".gz/"} 
+#define e(v, ...) {"/web/" v, v "/",##__VA_ARGS__}, {"/web/" v ".gz", v ".gz/",##__VA_ARGS__} 
 		e("page.html"),
 		e("page.js"),
-		e("vendor.js"),
-		e("page.css")
+		e("page.css"),
+		e("vendor.js", true)
 #undef e
 	};
 
@@ -65,10 +71,9 @@ namespace upd {
 		FIL arF; f_open(&arF, "/upd/webui.ar", FA_READ);
 	 	uint8_t magic[8];
 		UINT br;
-		int files_read = 0;
+		int files_left = 0, required_files_left = 0;
 		if ((f_read(&arF, magic, sizeof(magic), &br), br) != sizeof(magic) ||
 				memcmp(magic, "!<arch>\n", sizeof(magic)) ) {
-			f_close(&arF);
 	invalidformat:
 			ESP_LOGE(TAG, "what kind of shit are you trying to pull here? give me a .ar file...");
 			goto failure;
@@ -76,22 +81,32 @@ namespace upd {
 		
 		ESP_LOGD(TAG, "removing old files...");
 
-		for (const auto& entry : webui_entries)
+		for (const auto& entry : webui_entries) {
 			f_unlink(entry.target);
+			if (!entry.optional)
+				required_files_left++;
+		}
 		f_unlink("/web/etag"); // ignore failures here
+		files_left = std::size(webui_entries);
 
-		while (files_read < sizeof(webui_entries)/sizeof(update_archive_entry)) {
+		while (files_left) {
 			uint8_t fileHeader[60];
 			do {
-				if (f_read(&arF, &fileHeader[0], 1, &br) != FR_OK || !br) {
+				if (f_read(&arF, &fileHeader[0], 1, &br) != FR_OK) {
 					ESP_LOGE(TAG, "invalid ar file");
-					f_close(&arF);
 					goto failure;
 				}
-			} while (fileHeader[0] == '\n');
+			} while (br && fileHeader[0] == '\n');
+			if (!br) {
+				if (required_files_left) {
+					ESP_LOGE(TAG, "missing files");
+					goto failure;
+				}
+
+				break;
+			}
 			f_read(&arF, &fileHeader[1], sizeof(fileHeader)-1, &br);
 			if (br != sizeof(fileHeader)-1) {
-				f_close(&arF);
 				goto failure;
 			}
 			fileHeader[58] = 0;
@@ -106,8 +121,6 @@ namespace upd {
 			// check the filename
 			if (!entry) {
 				ESP_LOGD(TAG, "unknown entry");
-				f_close(&arF);
-				
 				goto failure;
 			}
 
@@ -118,14 +131,17 @@ namespace upd {
 			}
 
 			ESP_LOGI(TAG, "updating: %s", entry->target);
-			if (copy_updated_file(entry->target, &arF, length))
-				++files_read;
+			if (copy_updated_file(entry->target, &arF, length)) {
+				--files_left;
+				if (!entry->optional)
+					--required_files_left;
+			}
 			else goto failure;
 		}
-		f_close(&arF);
 
 		ESP_LOGI(TAG, "finished ui update.");
 failure: // clean up
+		f_close(&arF);
 		f_unlink("/upd/state");
 		f_unlink("/upd/webui.ar");
 		f_rmdir("/upd");
