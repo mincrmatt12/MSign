@@ -1,12 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
-import Card from 'react-bootstrap/Card'
-import Container from 'react-bootstrap/Container'
-import Button from 'react-bootstrap/Button'
-import Alert from 'react-bootstrap/Alert'
+import {FormControl, Form, Row, Col, Card, Container, Button, Alert} from 'react-bootstrap'
 
 import ConfigContext from '../ctx';
 import * as _ from 'lodash-es';

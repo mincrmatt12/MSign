@@ -1,11 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
-import Card from 'react-bootstrap/Card'
-import Container from 'react-bootstrap/Container'
-import Button from 'react-bootstrap/Button'
+import {FormControl, Form, Row, Col, Card, Container, Button} from 'react-bootstrap'
 
 class Terminal extends React.Component {
 	constructor(props) {

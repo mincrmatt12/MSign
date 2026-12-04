@@ -1,9 +1,5 @@
 import React from 'react'
-import Form from 'react-bootstrap/Form'
-import Button from 'react-bootstrap/Button'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
+import {Form, Button, InputGroup, Row, Col} from 'react-bootstrap'
 
 import VersionTag from "./common/vertag";
 

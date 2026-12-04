@@ -1,8 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Dropdown from 'react-bootstrap/Dropdown'
-import DropdownButton from 'react-bootstrap/DropdownButton'
+import {FormControl, InputGroup, Dropdown, DropdownButton} from 'react-bootstrap'
 
 import * as _ from 'lodash-es';
 

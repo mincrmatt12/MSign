@@ -1,5 +1,5 @@
 import React from 'react'
-import Pagination from 'react-bootstrap/Pagination';
+import {Pagination} from 'react-bootstrap';
 
 import ConfigContext from '../ctx';
 import * as _ from 'lodash-es';

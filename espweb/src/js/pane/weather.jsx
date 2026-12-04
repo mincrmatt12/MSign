@@ -1,9 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Row from 'react-bootstrap/Row'
-import Button from 'react-bootstrap/Button'
+import {FormControl, Form, InputGroup, Row, Button} from 'react-bootstrap'
 
 import ConfigContext, { floatInteract } from '../ctx';
 import * as _ from 'lodash-es';

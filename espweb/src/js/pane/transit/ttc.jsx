@@ -1,10 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
-import Card from 'react-bootstrap/Card'
-import Button from 'react-bootstrap/Button'
+import {FormControl, Form, Row, Col, Card, Button} from 'react-bootstrap'
 
 import ConfigContext, { intInteract } from '../../ctx';
 import {directions} from './enums.js';

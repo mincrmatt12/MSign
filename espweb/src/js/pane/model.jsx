@@ -1,15 +1,17 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Form from 'react-bootstrap/Form'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
-import Card from 'react-bootstrap/Card'
-import Container from 'react-bootstrap/Container'
-import Button from 'react-bootstrap/Button'
-import ListGroup from 'react-bootstrap/ListGroup'
-import Alert from 'react-bootstrap/Alert'
-import Modal from 'react-bootstrap/Modal'
+import {
+	FormControl,
+	InputGroup,
+	Form,
+	Row,
+	Col,
+	Card,
+	Container,
+	Button,
+	ListGroup,
+	Alert,
+	Modal,
+} from 'react-bootstrap'
 import {
 	Scene,
 	PerspectiveCamera,
@@ -24,26 +26,25 @@ import {
 	SphereGeometry,
 	Vector3,
 } from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import ConfigContext from "../ctx";
 import * as _ from "lodash-es";
 
-function ModelPaneListEntry(props) {
-	return (<ListGroup.Item active={props.modelPresent && props.selected ? true : null} className="d-flex align-items-center" onClick={props.onClick} action disabled={!props.modelPresent}>
-			<Form.Check className={props.builtin ? "" : "border-end pe-2 hr-gray"} label={props.name ? props.name : "<none>"} checked={props.enabled} onChange={(e) => {props.onChangeState(e.target.checked);}}/>
-			{props.builtin ? null : (<Button className="force-enabled ms-2" variant="light" onClick={props.onChangeModel}>add model</Button>)}
+function ModelPaneListEntry({
+	name,
+	onClick = () => {},
+	enabled = false,
+	selected = false,
+	onChangeState = (v) => {},
+	modelPresent = false,
+	builtin = false,
+	onChangeModel = () => {}
+}) {
+	return (<ListGroup.Item active={modelPresent && selected ? true : null} className="d-flex align-items-center" onClick={onClick} action disabled={!modelPresent}>
+			<Form.Check className={builtin ? "" : "border-end pe-2 hr-gray"} label={name ? name : "<none>"} checked={enabled} onChange={(e) => {onChangeState(e.target.checked);}}/>
+			{builtin ? null : (<Button className="force-enabled ms-2" variant="light" onClick={onChangeModel}>add model</Button>)}
 		</ListGroup.Item>);
 }
-
-ModelPaneListEntry.defaultProps = {
-	onClick: () => {},
-	enabled: false,
-	selected: false,
-	onChangeState: (v) => {},
-	modelPresent: false,
-	builtin: false,
-	onChangeModel: () => {}
-};
 
 class ModelRenderer extends React.Component {
 	componentDidMount() {
@@ -197,26 +198,21 @@ class ModelPropertiesRenderer extends ModelRenderer {
 	}
 };
 
-function ThreeComponentEdit(props) {
+function ThreeComponentEdit({step = 0.1, ...props}) {
 	return (<>
 		{props.label && <Form.Label>{props.label}</Form.Label>}
 		<Row>
 			<Col>
-				<Form.Control type="number" step={props.step} defaultValue={props.x} onChange={(e) => props.onChange([Number.parseFloat(e.target.value), props.y, props.z])}/>
+				<Form.Control type="number" step={step} defaultValue={props.x} onChange={(e) => props.onChange([Number.parseFloat(e.target.value), props.y, props.z])}/>
 			</Col>
 			<Col>
-				<Form.Control type="number" step={props.step} defaultValue={props.y} onChange={(e) => props.onChange([props.x, Number.parseFloat(e.target.value), props.z])}/>
+				<Form.Control type="number" step={step} defaultValue={props.y} onChange={(e) => props.onChange([props.x, Number.parseFloat(e.target.value), props.z])}/>
 			</Col>
 			<Col>
-				<Form.Control type="number" step={props.step} defaultValue={props.z} onChange={(e) => props.onChange([props.x, props.y, Number.parseFloat(e.target.value)])}/>
+				<Form.Control type="number" step={step} defaultValue={props.z} onChange={(e) => props.onChange([props.x, props.y, Number.parseFloat(e.target.value)])}/>
 			</Col>
 		</Row>
 	</>);
-}
-
-ThreeComponentEdit.defaultProps = {
-	step: 0.1,
-	label: ""
 }
 
 class ModelPane extends React.Component {
@@ -375,7 +371,7 @@ class ModelPane extends React.Component {
 					onChangeModel={() => this.uploadNewModel(1)}
 				/>
 				<ModelPaneListEntry name="builtin" modelPresent={true} builtin={true} enabled={_.get(cfg, "model.enabled[2]", true)} 
-					onChangeState={(v) => this.updateCfg("model.enabled[2]", v)} />
+					onChangeState={(v) => updateCfg("model.enabled[2]", v)} />
 			</ListGroup>
 			{this.state.presence[ae] && (<div>
 				<hr className="hr-gray" />

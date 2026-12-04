@@ -1,14 +1,7 @@
-import ReactDOM from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import React from 'react'
-import Navbar from 'react-bootstrap/Navbar'
-import Nav from 'react-bootstrap/Nav'
-import Container from 'react-bootstrap/Container'
-import Row from 'react-bootstrap/Row'
-import Col from 'react-bootstrap/Col'
-import Card from 'react-bootstrap/Card'
-import Alert from 'react-bootstrap/Alert'
-import {BrowserRouter as Router, Route} from 'react-router-dom'
-import {LinkContainer} from 'react-router-bootstrap'
+import {Navbar, Nav, Container, Row, Col, Card, Alert} from 'react-bootstrap'
+import {Router, Route, Link, useRoute} from 'wouter'
 
 import GlobalPane from "./pane/global"
 import TransitPane from "./pane/transit"
@@ -27,6 +20,11 @@ import ConfigContext from "./ctx"
 import BackendVersionContext from "./ver"
 
 import * as _ from 'lodash-es';
+
+function NavLink({to, children}) {
+	const [active] = useRoute(to);
+	return <Link href={to} asChild><Nav.Link active={active}>{children}</Nav.Link></Link>;
+}
 
 function App() {
 	const [loading, setLoading] = React.useState(true);
@@ -98,7 +96,7 @@ function App() {
 	};
 
 	return (
-		<Router basename="/">
+		<Router>
 			<Navbar variant="dark" bg="dark" expand="sm">
 				<Container fluid>
 					<Navbar.Brand>msign control panel</Navbar.Brand>
@@ -121,43 +119,19 @@ function App() {
 					<Col sm="4" md="3" lg="2" className="mb-2">
 						<Card bg="dark">
 							<Nav variant="pills" className="flex-column msign-left-nav">
-								<LinkContainer to="/" exact>
-									<Nav.Link>global</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/wifi">
-									<Nav.Link>wifi</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/ttc">
-									<Nav.Link>transit</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/weather">
-									<Nav.Link>weather</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/apikey">
-									<Nav.Link>apikeys</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/sccfg">
-									<Nav.Link>sccfg</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/model">
-									<Nav.Link>model</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/parcels">
-									<Nav.Link>parcels</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/octoprint">
-									<Nav.Link>octoprint</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/cfgpull">
-									<Nav.Link>cfgpull</Nav.Link>
-								</LinkContainer>
-								<LinkContainer to="/upd">
-									<Nav.Link>sysupdate</Nav.Link>
-								</LinkContainer>
+								<NavLink to="/">global</NavLink>
+								<NavLink to="/wifi">wifi</NavLink>
+								<NavLink to="/ttc">transit</NavLink>
+								<NavLink to="/weather">weather</NavLink>
+								<NavLink to="/apikey">apikeys</NavLink>
+								<NavLink to="/sccfg">sccfg</NavLink>
+								<NavLink to="/model">model</NavLink>
+								<NavLink to="/parcels">parcels</NavLink>
+								<NavLink to="/octoprint">octoprint</NavLink>
+								<NavLink to="/cfgpull">cfgpull</NavLink>
+								<NavLink to="/upd">sysupdate</NavLink>
 								<hr className="hr-darkgray my-1" />
-								<LinkContainer to="/raw">
-									<Nav.Link>raw</Nav.Link>
-								</LinkContainer>
+								<NavLink to="/raw">raw</NavLink>
 							</Nav>
 						</Card>
 					</Col>
@@ -176,7 +150,7 @@ function App() {
 								}
 								setDirty(true);
 							}]}>
-								<Route path="/" exact>
+								<Route path="/">
 									<GlobalPane  />
 								</Route>
 								<Route path="/ttc">
@@ -217,5 +191,4 @@ function App() {
 	);
 }
 
-const mount = document.getElementById("mount");
-ReactDOM.render(<App />, mount);
+createRoot(document.getElementById("mount")).render(<App />);

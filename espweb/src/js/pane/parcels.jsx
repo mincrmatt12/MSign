@@ -1,14 +1,16 @@
 import React from 'react'
-import Form from 'react-bootstrap/Form'
-import Card from 'react-bootstrap/Card'
-import Button from 'react-bootstrap/Button'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Dropdown from 'react-bootstrap/Dropdown';
-import Modal from 'react-bootstrap/Modal';
-import Row from 'react-bootstrap/Row';
-import Col from 'react-bootstrap/Col';
-import Popover from 'react-bootstrap/Popover';
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import {
+	Form,
+	Card,
+	Button,
+	InputGroup,
+	Dropdown,
+	Modal,
+	Row,
+	Col,
+	Popover,
+	OverlayTrigger,
+} from 'react-bootstrap'
 
 import ConfigContext from "../ctx"
 import * as _ from "lodash-es"

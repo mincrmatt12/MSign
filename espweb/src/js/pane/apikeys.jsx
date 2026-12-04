@@ -1,6 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
+import {FormControl, Form} from 'react-bootstrap'
 
 import ConfigContext from '../ctx';
 import * as _ from 'lodash-es';

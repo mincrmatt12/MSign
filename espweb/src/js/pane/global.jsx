@@ -1,9 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import InputGroup from 'react-bootstrap/InputGroup'
-import Form from 'react-bootstrap/Form'
-import Tab from 'react-bootstrap/Tab';
-import Tabs from 'react-bootstrap/Tabs';
+import {FormControl, InputGroup, Form, Tab, Tabs} from 'react-bootstrap'
 
 import * as _ from 'lodash-es';
 

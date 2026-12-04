@@ -1,8 +1,5 @@
 import React from 'react'
-import FormControl from 'react-bootstrap/FormControl'
-import Form from 'react-bootstrap/Form'
-import InputGroup from 'react-bootstrap/InputGroup'
-import ToggleButton from 'react-bootstrap/ToggleButton'
+import {FormControl, Form, InputGroup, ToggleButton} from 'react-bootstrap'
 import {HostnameEdit} from './common/hostname';
 
 import ConfigContext, { floatInteract } from '../ctx';
