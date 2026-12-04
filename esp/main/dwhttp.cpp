@@ -612,7 +612,7 @@ got_done:
 						uint8_t junk_buf[32];
 						ESP_LOGD(TAG, "dumped %d", read_from(junk_buf, 32));
 						if (xTaskGetTickCount() - tme > pdMS_TO_TICKS(250)) {
-							ESP_LOGW(TAG, "stuck dumping previous connection; reconnecting");
+							ESP_LOGW(TAG, "stuck dumping previous connection; reconnecting (from %s)", last_server ? last_server : "<unk>");
 							stop();
 							break;
 						}
